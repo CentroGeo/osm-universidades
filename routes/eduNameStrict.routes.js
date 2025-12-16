@@ -13,7 +13,9 @@ const controllersEduByNameStrict = require('../controllers/eduNameStrict.control
  * Nota: si llega bbox, se prioriza plan "bbox"; si no, se usa área por estado.
  */
 router.get('/api/states', controllersEduByNameStrict.states);
+router.get('/api/states/:id', controllersEduByNameStrict.statesById);
 router.get('/api/states/:id/localities', controllersEduByNameStrict.localities);
+router.get('/api/states/:id/localities/:loc_id', controllersEduByNameStrict.localitiesById);
 
 router.get('/api/osm/edu/by-name/strict', controllersEduByNameStrict.eduByNameStrict);
 
