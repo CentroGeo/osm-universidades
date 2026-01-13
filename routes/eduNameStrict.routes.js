@@ -12,10 +12,14 @@ const controllersEduByNameStrict = require('../controllers/eduNameStrict.control
  *        Ej: bbox=-99.24,19.283,-99.12,19.38
  * Nota: si llega bbox, se prioriza plan "bbox"; si no, se usa área por estado.
  */
-router.get('/api/states', controllersEduByNameStrict.states);
+router.get('/api/countries', controllersEduByNameStrict.countries);
+router.get('/api/countries/:id', controllersEduByNameStrict.countryById);
+
+router.get('/api/countries/:id/states', controllersEduByNameStrict.states);
 router.get('/api/states/:id', controllersEduByNameStrict.statesById);
+
 router.get('/api/states/:id/localities', controllersEduByNameStrict.localities);
-router.get('/api/states/:id/localities/:loc_id', controllersEduByNameStrict.localitiesById);
+router.get('/api/localities/:loc_id', controllersEduByNameStrict.localitiesById);
 
 router.get('/api/osm/edu/by-name/strict', controllersEduByNameStrict.eduByNameStrict);
 
