@@ -238,35 +238,39 @@ controllersEduByNameStrict.eduByNameStrict = async (req, res) => {
     if (meta.stateBBox) res.set('X-State-BBox', String(meta.stateBBox.join(',')));
     if (meta.cache) res.set('X-Cache', String(meta.cache));
 	
-	// resp_feature = [];
-	// for (const feature of out.geojson.features) {
+	resp_feature = [];
+	for (const feature of out.geojson.features) {
 
-	// 	const query = `
-	// 		SELECT ST_Contains(
-	// 			mun.municipio_geom_4326,
-	// 			ST_SetSRID(ST_MakePoint($1, $2), 4326)
-	// 		) AS point_in_entidad
-	// 		FROM dim_municipio mun
-	// 		WHERE mun.municipio_cvegeo = $3;
-	// 	`;
+		const query = `
+			SELECT
+				ST_Contains(
+					ST_GeomFromWKB(
+					decode(convert_from(mg.geom_wkb, 'UTF8'), 'hex'),
+					4326
+					),
+					ST_SetSRID(ST_MakePoint($1, $2), 4326)
+				) AS point_in_entidad
+			FROM geob.geob.municipios_geom mg
+			WHERE mg.id = $3;
+		`;
 	
-	// 	const { rows } = await databasePool.query({
-	// 		text: query,
-	// 		values: [
-	// 			feature.geometry.coordinates[0], // x
-	// 			feature.geometry.coordinates[1], // y
-	// 			locality
-	// 		]
-	// 	});
+		const { rows } = await databasePool.query({
+			text: query,
+			values: [
+				feature.geometry.coordinates[0], // x
+				feature.geometry.coordinates[1], // y
+				locality
+			]
+		});
 		
-	// 	if(rows.length > 0 && rows[0].point_in_entidad === true) {
-	// 		resp_feature.push(feature);	
-	// 	}
-	// 	console.log(rows, out.geojson.features.length)
-	// }
+		if(rows.length > 0 && rows[0].point_in_entidad === true) {
+			resp_feature.push(feature);	
+		}
+		console.log(rows, out.geojson.features.length)
+	}
 
-	// console.log(resp_feature.length)
-	// out.geojson.features = resp_feature;
+	console.log(resp_feature.length)
+	out.geojson.features = resp_feature;
     return res.status(200).json(out.geojson);
   } catch (e) {
     if (e && (e.name === 'AbortError' || e.code === 'ABORT_ERR')) {
